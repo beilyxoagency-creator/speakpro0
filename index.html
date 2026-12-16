@@ -194,11 +194,11 @@ label{font-weight:700;display:block;margin:12px 0 4px}
 <div class="card"><b>الأسبوع ده</b><div class="week" id="week"></div></div>
 <div class="card" id="keyCard">
 <b>🔑 شغّل المدرب الذكي (مرة واحدة بس)</b>
-<p class="note">المدرب بيستخدم ذكاء Google Gemini <b>المجاني</b>. محتاج «مفتاح» مجاني، بتعمله في دقيقة:</p>
+<p class="note">المدرب بيشتغل بذكاء <b>Groq المجاني</b>. محتاج «مفتاح» مجاني من غير فيزا، بتعمله في دقيقة:</p>
 <ol class="note" style="padding-inline-start:20px;margin:6px 0">
-<li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وادخل بحساب Gmail بتاعك.</li>
-<li>اضغط <b class="en">Create API key</b> ← وبعدين اضغط <b class="en">Copy key</b> وانسخ المفتاح.</li>
-<li>الصقه هنا واضغط «حفظ المفتاح».</li></ol>
+<li>افتح <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> وادخل بحساب Gmail بتاعك (<span class="en">Continue with Google</span>).</li>
+<li>اضغط <b class="en">Create API Key</b>، اكتب أي اسم، واضغط <b class="en">Submit</b>.</li>
+<li>انسخ المفتاح فوراً (بيبدأ بـ <span class="en">gsk_</span> وبيظهر مرة واحدة بس)، والصقه هنا واضغط «حفظ المفتاح».</li></ol>
 <input id="kIn" class="en" placeholder="الصق المفتاح هنا" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div class="row" style="margin-top:10px"><button class="pri" id="kSave">حفظ المفتاح</button><span id="kMsg" class="note"></span></div>
 <p class="note">المفتاح بيتحفظ على تليفونك بس. مجاني بالكامل ومش محتاج فيزا.</p>
@@ -326,6 +326,7 @@ async function apiErr(r){let m='';try{m=(await r.json()).error.message||''}catch
  const raw=' (Google: '+m.slice(0,160)+')';
  if(r.status===429)return {code:'rate_limited',raw:m,message:'المدرب محتاج راحة دقيقة، جرب تاني بعد شوية.'+raw};
  if(/API key not valid|API_KEY_INVALID|invalid api key/i.test(m))return {code:'bad_key',raw:m,message:'المفتاح مش شغال. اتأكد إنك نسخته صح من صفحة Google في «تقدّمي».'+raw};
+ if(/free tier is not available|billing/i.test(m))return {code:'region',raw:m,message:'Gemini المجاني مش متاح في بلدك. استخدم مفتاح Groq المجاني بدله (الخطوات في «تقدّمي»).'};
  if(/location is not supported/i.test(m))return {code:'region',raw:m,message:'Google مش داعم بلدك للخدمة دي حالياً.'+raw};
  return {code:'http'+r.status,status:r.status,raw:m,message:'حصل خطأ '+r.status+raw}}
 async function callModel(model,prompt){
@@ -336,7 +337,41 @@ async function callModel(model,prompt){
  const t=((j.candidates||[])[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
  try{return JSON.parse(t.replace(/^\s*```(json)?|```\s*$/g,'').trim())}catch(e){throw {code:'parse',message:'المدرب رد بشكل غلط، جرب تاني.'}}
 }
+const isGroq=()=>/^gsk_/.test(KEY);
+let GM='',GC=[];
+async function groqPick(){
+ const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+KEY}});
+ if(!r.ok)throw await groqErr(r);
+ const ids=((await r.json()).data||[]).filter(m=>m.active!==false).map(m=>m.id);
+ const pref=['openai/gpt-oss-120b','llama-3.3-70b-versatile','moonshotai/kimi-k2-instruct-0905','moonshotai/kimi-k2-instruct','meta-llama/llama-4-maverick-17b-128e-instruct','qwen/qwen3-32b','openai/gpt-oss-20b','meta-llama/llama-4-scout-17b-16e-instruct','llama-3.1-8b-instant'];
+ GC=pref.filter(n=>ids.includes(n));
+ ids.filter(n=>!GC.includes(n)&&!/whisper|guard|tts|orpheus|playai|prompt|compound|allam|distil/i.test(n)).forEach(n=>GC.push(n));
+ if(!GC.length)GC=['llama-3.3-70b-versatile'];
+ if(!GM||!GC.includes(GM))GM=GC[0];
+}
+async function groqErr(r){let m='';try{m=(await r.json()).error.message||''}catch(e){}
+ const raw=' (Groq: '+m.slice(0,160)+')';
+ if(r.status===401)return {code:'bad_key',raw:m,message:'المفتاح مش شغال. اتأكد إنك نسخته كامل من صفحة Groq.'+raw};
+ if(r.status===429)return {code:'rate_limited',raw:m,message:'المدرب محتاج راحة دقيقة، جرب تاني بعد شوية.'};
+ return {code:'http'+r.status,raw:m,message:'حصل خطأ '+r.status+raw}}
+async function groqCall(model,prompt){
+ const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+KEY},
+  body:JSON.stringify({model,messages:[{role:'system',content:'You always answer with one valid JSON object only.'},{role:'user',content:prompt}],response_format:{type:'json_object'},temperature:0.7})});
+ if(!r.ok)throw await groqErr(r);
+ const t=(((await r.json()).choices||[])[0]?.message?.content)||'';
+ try{return JSON.parse(t.replace(/<think>[\s\S]*?<\/think>/,'').replace(/^\s*```(json)?|```\s*$/g,'').trim())}catch(e){throw {code:'parse',message:'المدرب رد بشكل غلط، جرب تاني.'}}
+}
+async function groq(prompt){
+ if(!GC.length)await groqPick();
+ let last;
+ for(const m of [GM,...GC.filter(n=>n!==GM)].slice(0,5)){
+  try{const out=await groqCall(m,prompt);GM=m;return out}
+  catch(e){last=e;if(e.code==='bad_key'||e.code==='rate_limited')throw e}
+ }
+ throw last;
+}
 async function gem(prompt){
+ if(isGroq())return groq(prompt);
  if(!CANDS.length)await pickModel();
  const order=[MODEL,...CANDS.filter(n=>n!==MODEL)].slice(0,6);
  let last;
@@ -561,7 +596,7 @@ function renderMe(){
 $('#pSave').onclick=()=>{S.profile={name:$('#pName').value.trim(),job:$('#pJob').value.trim(),level:$('#pLvl').value,goal:$('#pGoal').value.trim(),rate:+$('#pRate').value};save();$('#pMsg').textContent='اتحفظ ✔';setTimeout(()=>$('#pMsg').textContent='',2500)};
 
 $('#kSave').onclick=async()=>{let k=$('#kIn').value.trim();if(k.startsWith('••'))k=KEY;if(!k)return;$('#kMsg').textContent='بجرب المفتاح…';KEY=k;MODEL='';CANDS=[];
- try{await pickModel();await gem('Reply ONLY with JSON: {"ok":true}');localStorage.setItem('speakpro_key',k);$('#kMsg').textContent='✔ المدرب شغال! روح «محادثة» وابدأ.';$('#kIn').value='••••••••'+k.slice(-4)}
+ try{if(!isGroq())await pickModel();else{GM='';GC=[]}await gem('Reply ONLY with JSON: {"ok":true}');localStorage.setItem('speakpro_key',k);$('#kMsg').textContent='✔ المدرب شغال! روح «محادثة» وابدأ.';$('#kIn').value='••••••••'+k.slice(-4)}
  catch(e){KEY='';$('#kMsg').textContent=errMsg(e)}};
 if(KEY)$('#kIn').value='••••••••'+KEY.slice(-4);
 $('#kIn').onfocus=()=>{if($('#kIn').value.startsWith('••'))$('#kIn').value=''};
