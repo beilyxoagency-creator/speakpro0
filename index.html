@@ -197,9 +197,9 @@ label{font-weight:700;display:block;margin:12px 0 4px}
 <p class="note">المدرب بيستخدم ذكاء Google Gemini <b>المجاني</b>. محتاج «مفتاح» مجاني، بتعمله في دقيقة:</p>
 <ol class="note" style="padding-inline-start:20px;margin:6px 0">
 <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وادخل بحساب Gmail بتاعك.</li>
-<li>اضغط <b class="en">Create API key</b> ← وبعدين انسخ المفتاح (بيبدأ بـ <span class="en">AIza</span>).</li>
+<li>اضغط <b class="en">Create API key</b> ← وبعدين اضغط <b class="en">Copy key</b> وانسخ المفتاح.</li>
 <li>الصقه هنا واضغط «حفظ المفتاح».</li></ol>
-<input id="kIn" class="en" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input id="kIn" class="en" placeholder="الصق المفتاح هنا" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div class="row" style="margin-top:10px"><button class="pri" id="kSave">حفظ المفتاح</button><span id="kMsg" class="note"></span></div>
 <p class="note">المفتاح بيتحفظ على تليفونك بس. مجاني بالكامل ومش محتاج فيزا.</p>
 </div>
@@ -309,7 +309,7 @@ if(SR){
 }
 let MODEL='';try{MODEL=localStorage.getItem('speakpro_model')||''}catch(e){}
 async function pickModel(){
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(KEY));
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':KEY}});
  if(!r.ok)throw await apiErr(r);
  const j=await r.json();
  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
@@ -326,7 +326,7 @@ async function apiErr(r){let m='';try{m=(await r.json()).error.message}catch(e){
  return {code:'http'+r.status,message:'حصل خطأ ('+r.status+'). جرب تاني.'}}
 async function gem(prompt,retry){
  if(!MODEL)await pickModel();
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
   body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
  if(r.status===404&&!retry){MODEL='';return gem(prompt,true)}
  if(!r.ok)throw await apiErr(r);
