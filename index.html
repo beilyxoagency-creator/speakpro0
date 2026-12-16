@@ -212,13 +212,14 @@ label{font-weight:700;display:block;margin:12px 0 4px}
 <select id="pLvl"><option value="beginner" selected>مبتدئ</option><option value="intermediate">متوسط</option><option value="advanced">متقدم</option></select>
 <label for="pGoal">هدفك</label><input id="pGoal" placeholder="مثلاً: مقابلة شغل، اجتماعات، سفر">
 <label for="pEng">صوت المدرب</label>
-<select id="pEng"><option value="ai" selected>صوت ذكاء اصطناعي طبيعي (الأفضل)</option><option value="device">صوت الآيفون</option></select>
+<select id="pEng"><option value="device" selected>صوت الآيفون (أوضح)</option><option value="ai">صوت ذكاء اصطناعي</option></select>
+<p class="note" id="vName"></p>
 <label for="pVoice">اختار الشخصية</label>
 <select id="pVoice"><option value="hannah">Hannah – ست، واضح وهادي</option><option value="autumn">Autumn – ست، دافي</option><option value="diana">Diana – ست، رسمي</option><option value="troy">Troy – راجل، واضح</option><option value="daniel">Daniel – راجل، هادي</option><option value="austin">Austin – راجل، شبابي</option></select>
 <div class="row" style="margin-top:8px"><button class="yel" id="vTest" type="button">🔊 جرّب الصوت</button></div>
 <p class="note" id="vNote"></p>
 <p class="note hide" id="vTerms"><a href="https://console.groq.com/playground?model=canopylabs/orpheus-v1-english" target="_blank" rel="noopener">افتح صفحة الموافقة على Groq</a> (ادخل بنفس الحساب واضغط Accept)</p>
-<details class="note"><summary>عايز صوت الآيفون يبقى أوضح؟</summary>الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← English ← اختار <span class="en">Ava</span> أو <span class="en">Zoe</span> ونزّل نسخة <span class="en">Enhanced</span> أو <span class="en">Premium</span>. التطبيق هيستخدمها لوحده.</details>
+<details class="note" open><summary><b>خلّي الصوت واضح جداً (مجاني، مرة واحدة)</b></summary><ol style="padding-inline-start:20px;margin:6px 0"><li>افتح <b>الإعدادات</b> ← <b>تسهيلات الاستخدام</b> ← <b>المحتوى المنطوق</b> ← <b>الأصوات</b>.</li><li>اختار <b class="en">English</b> ← <b class="en">Ava</b>.</li><li>اضغط على <b class="en">Ava (Premium)</b> عشان تنزل (حوالي ٢٠٠ ميجا، على الواي فاي).</li><li>اقفل التطبيق وافتحه تاني، واضغط «جرّب الصوت».</li></ol>لو مساحة التليفون مش مكفية، نزّل <b class="en">Ava (Enhanced)</b> لأنها أصغر.</details>
 <label for="pRate">سرعة صوت المدرب</label>
 <select id="pRate"><option value="0.85" selected>بطيء</option><option value="1">عادي</option><option value="1.15">سريع</option></select>
 <div class="row" style="margin-top:14px"><button class="pri" id="pSave">حفظ</button><span id="pMsg" class="note"></span></div>
@@ -284,9 +285,10 @@ const WTASKS=[
 ['day','يومي امبارح','احكي عن يومك امبارح بالتفصيل في الماضي.']];
 
 /* ---------- state ---------- */
-const DEF={profile:{engine:'ai',voice:'hannah',name:'',job:'Marketing at an agency (social media, campaigns, clients)',level:'beginner',goal:'speak with confidence at work with clients and in daily life',rate:0.85},stats:{msgs:0,says:0,sayTotal:0,writes:0},learned:[],days:[],mineSay:[],mineWords:[]};
+const DEF={profile:{engine:'device',voice:'hannah',name:'',job:'Marketing at an agency (social media, campaigns, clients)',level:'beginner',goal:'speak with confidence at work with clients and in daily life',rate:0.85},stats:{msgs:0,says:0,sayTotal:0,writes:0},learned:[],days:[],mineSay:[],mineWords:[]};
 let S=structuredClone(DEF);
 try{const l=JSON.parse(localStorage.getItem('speakpro')||'null');if(l)S={...S,...l,profile:{...DEF.profile,...l.profile},stats:{...DEF.stats,...l.stats}}}catch(e){}
+if(!S.v2){S.v2=1;S.profile.engine='device'}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function save(){try{localStorage.setItem('speakpro',JSON.stringify(S))}catch(e){}}
 function practiced(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}renderStreak()}
@@ -415,12 +417,12 @@ async function aiAudio(text){
  if(voiceCache.size>60){const f=voiceCache.keys().next().value;URL.revokeObjectURL(voiceCache.get(f));voiceCache.delete(f)}
  voiceCache.set(k,url);return url;
 }
-function playUrl(url,rate){return new Promise((res,rej)=>{A.onended=res;A.onerror=rej;A.src=url;A.playbackRate=rate;try{A.preservesPitch=true;A.webkitPreservesPitch=true}catch(e){};A.play().catch(rej)})}
+function playUrl(url,rate){return new Promise((res,rej)=>{A.onended=res;A.onerror=rej;A.src=url;A.playbackRate=1;A.play().catch(rej)})}
 async function speak(text,slow){
  text=String(text||'').trim();if(!text)return;
  const rate=Math.max(.6,Math.min(1.3,(+S.profile.rate||1)*(slow?0.8:1)));
  const my=++speakSeq;try{speechSynthesis.cancel()}catch(e){};A.pause();
- if(S.profile.engine!=='device'&&isGroq()&&!aiOff){
+ if(S.profile.engine==='ai'&&isGroq()&&!aiOff){
   try{const parts=chunks(text);let next=aiAudio(parts[0]);
    for(let i=0;i<parts.length;i++){const url=await next;if(my!==speakSeq)return;if(parts[i+1])next=aiAudio(parts[i+1]);await playUrl(url,rate);if(my!==speakSeq)return}
    return}
@@ -432,7 +434,9 @@ function voiceNote(e){const n=$('#vNote');if(!n)return;n.textContent=aiOff==='te
  $('#vTerms').classList.toggle('hide',aiOff!=='terms')}
 let VO=null;function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^en[-_](US|GB|AU|IE|CA)/i.test(x.lang)&&!/compact|novelty|eloquence|bad news|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|organ|jester|superstar|albert|fred|junior|ralph|kathy|grandma|grandpa|reed|rocko|sandy|shelley|flo|eddy/i.test(x.name));
  const sc=x=>(/premium/i.test(x.name)?100:0)+(/enhanced/i.test(x.name)?60:0)+(/Ava|Zoe|Evan|Nathan|Samantha|Allison|Susan|Joelle|Noelle|Tom|Serena|Daniel|Kate|Google US English/i.test(x.name)?20:0)+(/en[-_]US/i.test(x.lang)?5:0);
- v.sort((a,b)=>sc(b)-sc(a));VO=v[0]||null}catch(e){}}
+ v.sort((a,b)=>sc(b)-sc(a));VO=v[0]||null}catch(e){}showVoice()}
+function showVoice(){const n=document.getElementById('vName');if(!n)return;if(!VO){n.textContent='';return}
+ const good=/premium|enhanced/i.test(VO.name);n.textContent='الصوت المستخدم: '+VO.name+(good?' ✅ ده صوت عالي الجودة':' — ممكن تخليه أوضح بكتير، شوف الخطوات تحت 👇')}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 function fallbackSpeak(text,rate){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(VO)u.voice=VO;u.rate=Math.min(1.1,rate*0.95);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
@@ -626,7 +630,7 @@ function renderMe(){
  const names=['أحد','اتنين','تلات','أربع','خميس','جمعة','سبت'];let h='';
  for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');h+=`<span><i class="${S.days.includes(key)?'d':''}"></i>${names[d.getDay()]}</span>`}
  $('#week').innerHTML=h;
- const p=S.profile;$('#pName').value=p.name;$('#pJob').value=p.job;$('#pLvl').value=p.level;$('#pGoal').value=p.goal;$('#pRate').value=String(p.rate);$('#pEng').value=p.engine||'ai';$('#pVoice').value=p.voice||'hannah';
+ const p=S.profile;$('#pName').value=p.name;$('#pJob').value=p.job;$('#pLvl').value=p.level;$('#pGoal').value=p.goal;$('#pRate').value=String(p.rate);$('#pEng').value=p.engine||'device';showVoice();$('#pVoice').value=p.voice||'hannah';
 }
 $('#pSave').onclick=()=>{S.profile={name:$('#pName').value.trim(),job:$('#pJob').value.trim(),level:$('#pLvl').value,goal:$('#pGoal').value.trim(),rate:+$('#pRate').value,engine:$('#pEng').value,voice:$('#pVoice').value};save();$('#pMsg').textContent='اتحفظ ✔';setTimeout(()=>$('#pMsg').textContent='',2500)};
 
