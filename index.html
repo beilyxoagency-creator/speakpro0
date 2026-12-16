@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2346d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Speak Pro">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Speak Pro – مدرب الإنجليزي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1230);--card:light-dark(#f2f4fd,#171e48);--ink:light-dark(#10163a,#eef0ff);--mute:light-dark(#5a6290,#a7add6);
+--blue:#2346d6;--blue2:light-dark(#2346d6,#5b78ff);--yel:#ffd23f;--red:light-dark(#d4352b,#ff7a70);--ok:light-dark(#127a4a,#4fd68f);--line:light-dark(#dde1f5,#2a3370)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--card);font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--blue);color:#fff}
+.yel{background:var(--yel);color:#10163a}
+input,textarea,select{font-size:16px;width:100%;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px}
+textarea{resize:vertical;min-height:110px}
+.en{direction:ltr;text-align:left;unicode-bidi:plaintext}
+header{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px;position:sticky;top:0;z-index:5}
+header .in{max-width:680px;margin:auto;display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:26px;line-height:1.05;flex:1}
+header h1 small{display:block;font-size:14px;font-weight:500;opacity:.85}
+.streak{background:var(--yel);color:#10163a;border-radius:99px;padding:4px 12px;font-weight:800;white-space:nowrap}
+main{max-width:680px;margin:auto;padding:16px 16px 110px}
+nav{position:fixed;bottom:0;inset-inline:0;background:var(--bg);border-top:2px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:680px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:0;font-size:13px;padding:8px 2px;color:var(--mute)}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=true]{color:var(--blue2)}
+nav button[aria-current=true] svg{stroke-width:2.6}
+.view{display:none}.view.on{display:block}
+h2{font-size:30px;line-height:1.1;margin:4px 0 6px}
+.sub{color:var(--mute);margin:0 0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chips button{flex:none;font-size:15px;padding:6px 14px;border:2px solid transparent}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:12px 0}
+/* chat */
+#chat{display:flex;flex-direction:column;gap:10px;min-height:44vh;margin:12px 0}
+.msg{max-width:88%;border-radius:20px;padding:10px 14px;position:relative}
+.msg.me{align-self:flex-start;background:var(--blue);color:#fff;border-end-start-radius:6px}
+.msg.ai{align-self:flex-end;background:var(--card);border-end-end-radius:6px}
+.msg .say{float:left;margin:-2px -6px 0 4px;min-height:36px;padding:4px 10px;background:transparent;color:inherit}
+.fix{margin-top:8px;border-top:2px dashed var(--line);padding-top:8px;font-size:15px}
+.fix b{color:var(--ok)}.me .fix b{color:var(--yel)}
+.fix s{color:var(--red)}
+.tr{color:var(--mute);font-size:14px;margin-top:4px}
+.compose{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:flex-end}
+.compose textarea{min-height:48px;height:48px;flex:1}
+.mic{width:52px;height:52px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--yel);color:#10163a;flex:none}
+.mic svg{width:24px;height:24px}
+.mic.live{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px transparent;transform:scale(1.06)}0%{box-shadow:0 0 0 0 var(--red)}}
+@media(prefers-reduced-motion:reduce){.mic.live{animation:none}}
+.typing{align-self:flex-end;color:var(--mute)}
+/* pronunciation */
+.target{font-size:28px;line-height:1.3;font-weight:700;margin:6px 0}
+.target span{border-radius:8px;padding:0 3px}
+.target .ok{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+.target .no{background:color-mix(in srgb,var(--red) 25%,transparent);text-decoration:underline wavy var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.score{font-size:52px;font-weight:800;line-height:1}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue2);border-radius:99px;transition:width .4s}
+.heard{color:var(--mute)}
+/* words */
+.flash{background:var(--blue);color:#fff;border-radius:24px;padding:26px 20px;text-align:center;min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.flash .w{font-size:40px;font-weight:800;line-height:1.1}
+.flash .ar{font-size:22px;color:var(--yel)}
+.flash .ex{opacity:.9}
+.flash button{background:rgba(255,255,255,.16);color:#fff}
+/* write */
+ul.mist{padding:0;list-style:none;margin:0}
+ul.mist li{padding:8px 0;border-bottom:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:18px;padding:14px}
+.stat b{display:block;font-size:34px;line-height:1.1;color:var(--blue2)}
+.week{display:flex;gap:6px;justify-content:space-between;margin-top:8px}
+.week span{flex:1;text-align:center;font-size:13px;color:var(--mute)}
+.week i{display:block;height:34px;border-radius:10px;background:var(--line);margin-bottom:4px}
+.week i.d{background:var(--yel)}
+label{font-weight:700;display:block;margin:12px 0 4px}
+.note{font-size:14px;color:var(--mute)}
+.err{color:var(--red);font-weight:700}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Speak Pro<small>مدربك الشخصي للإنجليزي</small></h1>
+<span class="streak" id="streak">🔥 0 يوم</span>
+</div></header>
+
+<main>
+<!-- TALK -->
+<section class="view on" id="v-talk">
+<h2>اتكلم مع مدربك</h2>
+<p class="sub">اختار موقف واتكلم بصوتك أو اكتب. المدرب يرد بصوت ويصحح غلطاتك بالعربي.</p>
+<div class="chips" id="scen"></div>
+<div id="chat"></div>
+<div class="compose">
+<button class="mic" id="chatMic" aria-label="اتكلم"></button>
+<textarea id="chatIn" class="en" placeholder="Type in English…" rows="1"></textarea>
+<button class="pri" id="chatSend">إرسال</button>
+</div>
+<p class="note" id="talkNote"></p>
+</section>
+
+<!-- PRONOUNCE -->
+<section class="view" id="v-say">
+<h2>درّب النطق</h2>
+<p class="sub">اسمع الجملة، قولها بصوتك، وشوف كل كلمة نطقتها صح ولا لأ.</p>
+<div class="chips" id="sayCats"></div>
+<div class="card">
+<div class="target en" id="sayTarget"></div>
+<div class="tr" id="sayAr"></div>
+<div class="row" style="margin-top:12px">
+<button class="pri" id="sayListen">🔊 اسمع</button>
+<button id="saySlow">🐢 ببطء</button>
+<button class="mic" id="sayMic" aria-label="سجّل نطقك"></button>
+<button id="sayNext">التالية ←</button>
+</div>
+<div id="sayRes" class="hide" style="margin-top:14px">
+<div class="row"><span class="score" id="sayScore">0</span><span>/ 100</span></div>
+<div class="bar"><i id="sayBar"></i></div>
+<p class="heard en" id="sayHeard"></p>
+<p id="sayTip"></p>
+</div>
+<div id="kb" style="margin-top:12px">
+<label for="sayIn">قول الجملة بمايك الكيبورد 🎤</label>
+<p class="note">اضغط في المربع، وبعدين اضغط زرار المايك اللي في كيبورد الآيفون (تحت جنب المسافة) وقول الجملة. خلي لغة الكيبورد English.</p>
+<textarea id="sayIn" class="en" style="min-height:60px" placeholder="Tap here, then tap the keyboard mic…"></textarea>
+<button class="pri" id="sayCheck" style="margin-top:8px">قيّم نطقي</button>
+</div>
+<p class="note" id="sayNote"></p>
+</div>
+<div class="card">
+<b>جمل خاصة بشغلك</b>
+<p class="note">المدرب يعملك جمل جديدة على حسب وظيفتك ومستواك.</p>
+<button class="yel" id="sayGen">✨ اعملي ٥ جمل جديدة</button>
+</div>
+</section>
+
+<!-- WRITE -->
+<section class="view" id="v-write">
+<h2>الكتابة</h2>
+<p class="sub">اكتب أي حاجة بالإنجليزي، والمدرب يصححها ويديك نسخة احترافية.</p>
+<div class="chips" id="wTasks"></div>
+<div class="card" id="wTask"></div>
+<textarea id="wIn" class="en" placeholder="Write here in English…"></textarea>
+<div class="row" style="margin-top:10px">
+<button class="pri" id="wGo">صحّح كتابتي</button>
+<button class="mic" id="wMic" aria-label="املي بصوتك"></button>
+</div>
+<div id="wOut"></div>
+</section>
+
+<!-- WORDS -->
+<section class="view" id="v-words">
+<h2>كلمات وتعبيرات</h2>
+<p class="sub">تعبيرات بيستخدمها المحترفين في الشغل والحياة.</p>
+<div class="chips" id="wdCats"></div>
+<div class="flash" id="flash"></div>
+<div class="row" style="margin-top:12px;justify-content:space-between">
+<button id="fPrev">→ السابقة</button>
+<button class="yel" id="fKnow">✔ حفظتها</button>
+<button id="fNext">التالية ←</button>
+</div>
+<div class="card">
+<b>كلمات لوظيفتك</b>
+<p class="note" id="wdNote">اطلب من المدرب كلمات خاصة بمجال شغلك.</p>
+<button class="yel" id="wdGen">✨ هات ٨ كلمات لشغلي</button>
+</div>
+</section>
+
+<!-- ME -->
+<section class="view" id="v-me">
+<h2>تقدّمك</h2>
+<div class="stats" id="stats"></div>
+<div class="card"><b>الأسبوع ده</b><div class="week" id="week"></div></div>
+<div class="card" id="keyCard">
+<b>🔑 شغّل المدرب الذكي (مرة واحدة بس)</b>
+<p class="note">المدرب بيستخدم ذكاء Google Gemini <b>المجاني</b>. محتاج «مفتاح» مجاني، بتعمله في دقيقة:</p>
+<ol class="note" style="padding-inline-start:20px;margin:6px 0">
+<li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وادخل بحساب Gmail بتاعك.</li>
+<li>اضغط <b class="en">Create API key</b> ← وبعدين انسخ المفتاح (بيبدأ بـ <span class="en">AIza</span>).</li>
+<li>الصقه هنا واضغط «حفظ المفتاح».</li></ol>
+<input id="kIn" class="en" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div class="row" style="margin-top:10px"><button class="pri" id="kSave">حفظ المفتاح</button><span id="kMsg" class="note"></span></div>
+<p class="note">المفتاح بيتحفظ على تليفونك بس. مجاني بالكامل ومش محتاج فيزا.</p>
+</div>
+<div class="card">
+<b>عرّفني عليك</b>
+<p class="note">عشان المدرب يكلمك عن شغلك وحياتك بالظبط.</p>
+<label for="pName">اسمك</label><input id="pName" placeholder="مثلاً: أحمد">
+<label for="pJob">شغلك إيه؟</label><input id="pJob" placeholder="مثلاً: تسويق في وكالة">
+<label for="pLvl">مستواك</label>
+<select id="pLvl"><option value="beginner" selected>مبتدئ</option><option value="intermediate">متوسط</option><option value="advanced">متقدم</option></select>
+<label for="pGoal">هدفك</label><input id="pGoal" placeholder="مثلاً: مقابلة شغل، اجتماعات، سفر">
+<label for="pRate">سرعة صوت المدرب</label>
+<select id="pRate"><option value="0.85" selected>بطيء</option><option value="1">عادي</option><option value="1.15">سريع</option></select>
+<div class="row" style="margin-top:14px"><button class="pri" id="pSave">حفظ</button><span id="pMsg" class="note"></span></div>
+</div>
+<div class="card">
+<b>ثبّته على تليفونك</b>
+<p class="note">افتح اللينك من Safari ← زرار المشاركة (المربع اللي فيه سهم) ← «إضافة إلى الشاشة الرئيسية». هيظهر كتطبيق على الشاشة. لو زرار المايك الأصفر ماشتغلش، استخدم مايك الكيبورد.</p>
+</div>
+</section>
+</main>
+
+<nav><div class="in" id="tabs"></div></nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico={
+talk:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>',
+say:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+write:'<path d="M4 20h4L19 9l-4-4L4 16v4ZM14 6l4 4"/>',
+words:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10M7 14h6"/>',
+me:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const micIco=svg(ico.say);
+
+/* ---------- data ---------- */
+const TABS=[['talk','محادثة'],['say','النطق'],['write','الكتابة'],['words','كلمات'],['me','تقدّمي']];
+const SCEN=[
+['pitch','عرض لعميل','pitching a marketing campaign idea to a client at an agency; you are the client'],
+['team','اجتماع الفريق','an agency team meeting about a social media campaign: results, content ideas, deadlines'],
+['daily','حياة يومية','a friendly daily-life chat (weekend, family, hobbies, food)'],
+['interview','مقابلة شغل','a job interview where you are the interviewer'],
+['meeting','اجتماع','a work meeting with a colleague discussing a project'],
+['client','عميل','a call with a client who has a question or a complaint'],
+['manager','مديرك','a conversation with the learner\'s manager about tasks, deadlines or a raise'],
+['restaurant','مطعم','ordering at a restaurant or a café, you are the waiter'],
+['travel','سفر ومطار','travel: airport, hotel check-in, asking directions'],
+['smalltalk','دردشة خفيفة','small talk with a new colleague at the office'],
+['doctor','عند الدكتور','a visit to the doctor, you are the doctor'],
+['phone','مكالمة تليفون','a professional phone call, scheduling an appointment']];
+const PH={
+mkt:[['Our campaign reached ten thousand people this week.','الحملة بتاعتنا وصلت لعشر آلاف شخص الأسبوع ده.'],['I will send you the content plan tomorrow.','هبعتلك خطة المحتوى بكرة.'],['What is your target audience?','مين الجمهور المستهدف بتاعكم؟'],['The engagement rate is higher than last month.','نسبة التفاعل أعلى من الشهر اللي فات.'],['Can we have the feedback by Thursday?','ممكن نستلم الملاحظات قبل الخميس؟'],['We can boost this post to get more reach.','ممكن نعمل تمويل للبوست ده عشان يوصل لناس أكتر.'],['Let me show you the results of the campaign.','خليني أوريك نتايج الحملة.']],
+daily:[['Could you give me a hand with this?','ممكن تساعدني في ده؟'],['I\'m running a bit late, sorry.','أنا متأخر شوية، آسف.'],['What do you usually do on weekends?','بتعمل إيه عادةً في الويك إند؟'],['I\'ll think about it and let you know.','هفكر وأقولك.'],['It was really nice to meet you.','اتشرفت بمعرفتك جداً.'],['Do you mind if I open the window?','تمانع لو فتحت الشباك؟'],['I\'m looking forward to the trip.','أنا مستني الرحلة بفارغ الصبر.']],
+work:[['I\'ll get back to you by the end of the day.','هرد عليك قبل آخر اليوم.'],['Let\'s schedule a quick call to discuss this.','خلينا نحدد مكالمة سريعة نناقش ده.'],['Could you please clarify what you mean?','ممكن توضح قصدك؟'],['I\'m working on it and it should be ready tomorrow.','أنا شغال عليه وهيكون جاهز بكرة.'],['Thank you for bringing this to my attention.','شكراً إنك نبهتني للموضوع ده.'],['Let me double-check and confirm.','خليني أتأكد وأأكدلك.'],['We need to prioritize the most urgent tasks.','لازم نرتب أولوية المهام الأكثر استعجالاً.']],
+interview:[['I have five years of experience in this field.','عندي خمس سنين خبرة في المجال ده.'],['My greatest strength is solving problems under pressure.','أكبر نقطة قوة عندي حل المشاكل تحت الضغط.'],['I\'m a fast learner and a team player.','أنا بتعلم بسرعة وبحب الشغل الجماعي.'],['I\'m very interested in this position.','أنا مهتم جداً بالوظيفة دي.'],['Could you tell me more about the team?','ممكن تقولي أكتر عن الفريق؟'],['Where do I see myself in five years? Leading a team.','شايف نفسي فين بعد خمس سنين؟ بقود فريق.']],
+sounds:[['Please park the bus by the big blue building.','صوت P و B — العرب بيخلطوا بينهم'],['Very few visitors have a valid visa.','صوت V و F'],['I think three things are worth the thought.','صوت TH (ث)'],['The weather is better than the other day.','صوت TH (ذ)'],['We were walking with William in the woods.','صوت W'],['She sells sea shells on the seashore.','صوت S و SH'],['Ship or sheep? Live or leave? Full or fool?','الحروف المتحركة القصيرة والطويلة']]};
+const SAYCATS=[['mkt','التسويق'],['daily','يومي'],['work','الشغل'],['interview','مقابلة'],['sounds','أصوات صعبة'],['mine','لشغلي ✨']];
+const WORDS={
+mkt:[['target audience','الجمهور المستهدف','Our target audience is young women.'],['engagement','التفاعل','The engagement on this post is great.'],['reach','الوصول (عدد اللي شافوا)','The video had a big reach.'],['brief','ملخص طلب العميل','Did the client send the brief?'],['content calendar','جدول المحتوى','Here is the content calendar for May.'],['brand awareness','معرفة الناس بالبراند','The goal is brand awareness.'],['conversion','تحويل (شراء/تسجيل)','We need more conversions, not just likes.'],['budget','الميزانية','What is the budget for this campaign?'],['deliverables','المطلوب تسليمه','The deliverables are 12 posts and 4 reels.'],['revision','تعديل','The client asked for one more revision.']],
+work:[['follow up','أتابع','I\'ll follow up with the client tomorrow.'],['deadline','آخر موعد للتسليم','The deadline is next Friday.'],['on track','ماشي حسب الخطة','The project is on track.'],['touch base','نتواصل بشكل سريع','Let\'s touch base next week.'],['bandwidth','وقت/طاقة متاحة','I don\'t have the bandwidth this week.'],['heads-up','تنبيه مسبق','Thanks for the heads-up!'],['wrap up','نخلّص / ننهي','Let\'s wrap up the meeting.'],['take ownership','تتحمل المسؤولية','She took ownership of the task.'],['in a nutshell','باختصار','In a nutshell, we need more time.'],['go the extra mile','تبذل مجهود زيادة','He always goes the extra mile.']],
+daily:[['I\'m on my way','أنا في الطريق','Don\'t worry, I\'m on my way.'],['make it','ألحق / أقدر أجي','Sorry, I can\'t make it tonight.'],['catch up','نتقابل ونحكي','Let\'s catch up over coffee.'],['run errands','أقضي مشاوير','I need to run some errands.'],['figure out','أفهم / ألاقي حل','I\'ll figure it out.'],['no worries','ولا يهمك','No worries, take your time.'],['it depends','على حسب','It depends on the weather.'],['hang out','نخرج سوا','We usually hang out on Fridays.'],['get used to','أتعود على','I\'m getting used to the new job.'],['look forward to','مستني بشوق','I look forward to seeing you.']],
+pro:[['I\'d appreciate it if…','أكون ممتن لو…','I\'d appreciate it if you could send it today.'],['As far as I know','على حد علمي','As far as I know, the meeting is at 3.'],['To be honest','بصراحة','To be honest, I disagree.'],['That makes sense','ده منطقي','That makes sense, thank you.'],['I see your point, but…','فاهم وجهة نظرك، بس…','I see your point, but the cost is high.'],['Let me put it this way','خليني أقولها كده','Let me put it this way: we can\'t wait.'],['Just to clarify','بس للتوضيح','Just to clarify, is it due Monday?'],['Moving forward','من دلوقتي ورايح','Moving forward, we\'ll meet weekly.']]};
+const WDCATS=[['mkt','التسويق'],['work','الشغل'],['daily','يومي'],['pro','تعبيرات راقية'],['mine','لشغلي ✨']];
+const WTASKS=[
+['free','حر','اكتب أي حاجة: عن يومك، عن شغلك، أو أي فكرة.'],
+['client','إيميل لعميل','اكتب إيميل لعميل تبعتله فيه خطة المحتوى وتطلب ملاحظاته قبل الخميس.'],
+['caption','كابشن بوست','اكتب كابشن بالإنجليزي لبوست على إنستجرام لمنتج جديد.'],
+['email','إيميل لمديرك','اكتب إيميل لمديرك تطلب فيه إجازة يومين الأسبوع الجاي.'],
+['intro','عرّف نفسك','اكتب فقرة تعرّف فيها نفسك وشغلك وخبرتك (كأنك في مقابلة).'],
+['complaint','رد على عميل','عميل اشتكى إن الطلب اتأخر. اكتب له رد محترف تعتذر وتحل المشكلة.'],
+['message','رسالة لزميل','اكتب رسالة لزميلك تطلب منه يراجع ملف قبل الاجتماع.'],
+['day','يومي امبارح','احكي عن يومك امبارح بالتفصيل في الماضي.']];
+
+/* ---------- state ---------- */
+const DEF={profile:{name:'',job:'Marketing at an agency (social media, campaigns, clients)',level:'beginner',goal:'speak with confidence at work with clients and in daily life',rate:0.85},stats:{msgs:0,says:0,sayTotal:0,writes:0},learned:[],days:[],mineSay:[],mineWords:[]};
+let S=structuredClone(DEF);
+try{const l=JSON.parse(localStorage.getItem('speakpro')||'null');if(l)S={...S,...l,profile:{...DEF.profile,...l.profile},stats:{...DEF.stats,...l.stats}}}catch(e){}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function save(){try{localStorage.setItem('speakpro',JSON.stringify(S))}catch(e){}}
+function practiced(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}renderStreak()}
+function streakN(){let n=0;const d=new Date();if(!S.days.includes(today()))d.setDate(d.getDate()-1);
+ for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.days.includes(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
+function renderStreak(){$('#streak').textContent='🔥 '+streakN()+' يوم'}
+
+/* ---------- speech & AI (standalone) ---------- */
+let KEY='';try{KEY=localStorage.getItem('speakpro_key')||''}catch(e){}
+const sample=true,tts=null;
+let dict=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+ let rec=null,cb={},finalTxt='';
+ dict={start(){return new Promise((res,rej)=>{try{
+   rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+   rec.onstart=()=>{cb.state&&cb.state({state:'listening'});res()};
+   rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}
+     if(part&&cb.partial)cb.partial({text:part});if(fin&&cb.final)cb.final({text:fin.trim()})};
+   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){rej({code:'not_granted'})}};
+   rec.onend=()=>{cb.state&&cb.state({state:'idle',reason:'stopped'});rec=null};
+   rec.start();}catch(err){rej(err)}})},
+  stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()},
+  onPartial(f){cb.partial=f},onFinal(f){cb.final=f},onState(f){cb.state=f}};
+ dict.onPartial(({text})=>micT&&micT.partial&&micT.partial(text));
+ dict.onFinal(({text})=>micT&&micT.final(text));
+ dict.onState(({state})=>{const live=state==='listening';document.querySelectorAll('.mic').forEach(b=>b.classList.toggle('live',live&&b===micBtn));if(!live&&micT&&micT.end){const e=micT.end;micT=null;e()}});
+}
+let MODEL='';try{MODEL=localStorage.getItem('speakpro_model')||''}catch(e){}
+async function pickModel(){
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(KEY));
+ if(!r.ok)throw await apiErr(r);
+ const j=await r.json();
+ const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
+  .filter(n=>/^gemini-[\d.]+-flash(-preview)?$/.test(n)||n==='gemini-flash-latest');
+ const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[0,0])[1])-(/preview/.test(n)?0.5:0);
+ ok.sort((a,b)=>ver(b)-ver(a));
+ MODEL=ok.find(n=>n!=='gemini-flash-latest')||ok[0]||'gemini-2.5-flash';
+ try{localStorage.setItem('speakpro_model',MODEL)}catch(e){}
+ return MODEL;
+}
+async function apiErr(r){let m='';try{m=(await r.json()).error.message}catch(e){}
+ if(r.status===429)return {code:'rate_limited'};
+ if(r.status===400&&/API key/i.test(m)||r.status===403)return {code:'bad_key',message:'المفتاح مش شغال. اتأكد إنك نسخته صح من صفحة Google في «تقدّمي».'};
+ return {code:'http'+r.status,message:'حصل خطأ ('+r.status+'). جرب تاني.'}}
+async function gem(prompt,retry){
+ if(!MODEL)await pickModel();
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})});
+ if(r.status===404&&!retry){MODEL='';return gem(prompt,true)}
+ if(!r.ok)throw await apiErr(r);
+ const j=await r.json();
+ const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+ try{return JSON.parse(t.replace(/^```(json)?|```$/g,'').trim())}catch(e){throw {message:'المدرب رد بشكل غلط، جرب تاني.'}}
+}
+function capsUI(){
+ const noMic=!dict;
+ document.querySelectorAll('.mic').forEach(b=>b.classList.toggle('hide',noMic));
+ $('#talkNote').textContent=noMic?'🎤 عشان تتكلم بصوتك: اضغط في مربع الكتابة واستخدم زرار المايك في كيبورد التليفون، وبعدين إرسال.':'🎤 اضغط الزرار الأصفر واتكلم. لو ماشتغلش، استخدم مايك الكيبورد.';
+ $('#sayNote').textContent='';
+
+}
+
+/* speech out */
+let speaking=false;
+function speak(text,slow){
+ const rate=(+S.profile.rate||1)*(slow?0.75:1);
+ if(tts){tts.speak(text,{language:'en',rate:Math.max(.7,Math.min(1.5,rate))}).catch(e=>{if(e&&e.code!=='viewer_stopped')fallbackSpeak(text,rate)});return}
+ fallbackSpeak(text,rate);
+}
+let VO=null;function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^en[-_](US|GB)/i.test(x.lang));VO=v.find(x=>/Samantha|Ava|Allison|Google US English|Daniel|Karen/i.test(x.name)&&!/compact/i.test(x.name))||v.find(x=>x.localService)||v[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function fallbackSpeak(text,rate){try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(VO)u.voice=VO;u.rate=Math.min(1.2,rate);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+/* speech in */
+let micT=null,micBtn=null;
+function listen(btn,target){
+ if(!dict)return;
+ if(micBtn===btn&&btn.classList.contains('live')){dict.stop().catch(()=>{});return}
+ try{speechSynthesis.cancel()}catch(e){}
+ micT=target;micBtn=btn;
+ dict.start().catch(e=>{btn.classList.remove('live');if(e&&e.code==='not_granted'){dict=null;capsUI()}});
+}
+
+/* AI */
+function who(){const p=S.profile;return `Learner profile: name=${p.name||'unknown'}, job=${p.job||'unknown'}, English level=${p.level}, goal=${p.goal||'speak English professionally at work and in daily life'}. The learner is an Arabic speaker (Egyptian dialect).`}
+async function ask(prompt){
+ if(!KEY){throw {code:'no_key',message:'المدرب محتاج مفتاح مجاني مرة واحدة بس: روح لـ «تقدّمي» تحت واتبع الخطوات (دقيقة واحدة).'}}
+ return gem(prompt);
+}
+const errMsg=e=>e&&e.code==='rate_limited'?'المدرب محتاج راحة دقيقة، جرب تاني بعد شوية.':(e&&e.message)||'مفيش نت أو حصل خطأ، جرب تاني.';
+
+/* ---------- tabs ---------- */
+$('#tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}">${svg(ico[k])}${n}</button>`).join('');
+function go(k){if(!TABS.some(t=>t[0]===k))k='talk';TABS.forEach(([t])=>$('#v-'+t).classList.toggle('on',t===k));
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===k));if(k==='me')renderMe();scrollTo(0,0)}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.t==='talk'?'':b.dataset.t;go(b.dataset.t)}};
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+document.querySelectorAll('.mic').forEach(b=>b.innerHTML=micIco);
+
+/* ---------- TALK ---------- */
+let scen='pitch',hist=[],busy=false;
+$('#scen').innerHTML=SCEN.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===scen}">${n}</button>`).join('');
+$('#scen').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;scen=b.dataset.k;document.querySelectorAll('#scen button').forEach(x=>x.setAttribute('aria-pressed',x===b));startChat()};
+function addMsg(role,text,extra){
+ const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'ai');
+ const t=document.createElement('div');t.className='en';t.textContent=text;
+ if(role!=='user'){const s=document.createElement('button');s.className='say';s.textContent='🔊';s.setAttribute('aria-label','اسمع');s.onclick=()=>speak(text);d.append(s)}
+ d.append(t);
+ if(extra)d.append(extra);
+ $('#chat').append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;
+}
+function startChat(){
+ hist=[];$('#chat').innerHTML='';
+ const sc=SCEN.find(s=>s[0]===scen);
+ const opener={pitch:'Hi, thanks for coming. So, what ideas do you have for our new campaign?',team:'Morning everyone! Let\'s start. How did last week\'s posts perform?',daily:'Hi there! How was your day today?',interview:'Good morning, and thanks for coming in. Could you start by telling me a little about yourself?',meeting:'Hi! Thanks for joining. Shall we go over where we are with the project?',client:'Hello, thanks for calling. How can I help you today?',manager:'Hey, do you have a minute? I wanted to check in on how things are going.',restaurant:'Good evening! Welcome. Can I get you something to drink to start?',travel:'Good afternoon. May I see your passport and boarding pass, please?',smalltalk:'Hi! I don\'t think we\'ve met. I\'m Sam, I just joined the team.',doctor:'Hello, please have a seat. What brings you in today?',phone:'Good morning, Bright Dental Clinic, Lisa speaking. How may I help you?'}[scen];
+ hist.push({role:'assistant',content:opener});
+ const tr=document.createElement('div');tr.className='tr';tr.textContent='الموقف: '+sc[1]+' — رد عليه بالإنجليزي.';
+ addMsg('assistant',opener,tr);
+}
+async function sendChat(){
+ const txt=$('#chatIn').value.trim();if(!txt||busy)return;
+ $('#chatIn').value='';busy=true;$('#chatSend').disabled=true;
+ const me=addMsg('user',txt);hist.push({role:'user',content:txt});
+ const ty=document.createElement('div');ty.className='typing';ty.textContent='المدرب بيكتب…';$('#chat').append(ty);
+ const sc=SCEN.find(s=>s[0]===scen);
+ const prompt=`You are "Coach", a warm, expert English speaking coach. Role-play this scenario with the learner: ${sc[2]}. ${who()}
+Stay in character, speak natural modern English suited to the learner's level, keep replies to 1-3 short sentences (for a beginner: very simple words, short sentences, and be patient and encouraging), and always end with a question or prompt so the learner keeps talking. Bring in their job when it fits.
+Also check the learner's LAST message for grammar, vocabulary, or unnatural phrasing.
+Conversation so far:
+${hist.slice(-16).map(m=>(m.role==='user'?'Learner: ':'Coach: ')+m.content).join('\n')}
+
+Reply ONLY with JSON: {"reply":"your in-character English reply","correction":null or {"better":"the learner's last message rewritten correctly and naturally","explain_ar":"short explanation of the mistake in Egyptian Arabic"},"pro_tip_ar":"optional: a more native/professional way to say what the learner said, explained in Egyptian Arabic, or empty string","reply_ar":"Egyptian Arabic translation of your reply"}
+Set correction to null if the last message was correct.`;
+ try{
+  const r=await ask(prompt,'quick');ty.remove();
+  if(r.correction&&r.correction.better){const f=document.createElement('div');f.className='fix';
+   f.innerHTML=`✏️ الأصح: <b class="en" style="display:block">${esc(r.correction.better)}</b>${esc(r.correction.explain_ar||'')}`;me.append(f)}
+  else if(r.pro_tip_ar){const f=document.createElement('div');f.className='fix';f.textContent='💡 '+r.pro_tip_ar;me.append(f)}
+  const extra=document.createElement('details');if(S.profile.level==='beginner')extra.open=true;extra.className='tr';const sm=document.createElement('summary');sm.textContent='الترجمة';const p=document.createElement('div');p.textContent=r.reply_ar||'';extra.append(sm,p);
+  addMsg('assistant',r.reply||'',extra);hist.push({role:'assistant',content:r.reply||''});
+  speak(r.reply||'');
+  S.stats.msgs++;practiced();save();
+ }catch(e){ty.remove();const er=document.createElement('p');er.className='err';er.textContent=errMsg(e);$('#chat').append(er);hist.pop();$('#chatIn').value=txt}
+ busy=false;$('#chatSend').disabled=false;
+}
+$('#chatSend').onclick=sendChat;
+$('#chatIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}};
+let base='';
+$('#chatMic').onclick=()=>{base=$('#chatIn').value?$('#chatIn').value+' ':'';listen($('#chatMic'),{
+ partial:t=>{$('#chatIn').value=base+t},final:t=>{base+=t+' ';$('#chatIn').value=base},end:()=>{if($('#chatIn').value.trim())sendChat()}})};
+
+/* ---------- SAY ---------- */
+let sayCat='mkt',sayI=0;
+$('#sayCats').innerHTML=SAYCATS.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===sayCat}">${n}</button>`).join('');
+$('#sayCats').onclick=e=>{const b=e.target.closest('button');if(!b)return;sayCat=b.dataset.k;sayI=0;document.querySelectorAll('#sayCats button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSay()};
+const sayList=()=>sayCat==='mine'?S.mineSay:PH[sayCat];
+const words=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);
+function renderSay(res){
+ const L=sayList();$('#sayRes').classList.toggle('hide',!res);
+ if(!L.length){$('#sayTarget').textContent='';$('#sayAr').textContent='اضغط «اعملي ٥ جمل جديدة» تحت عشان المدرب يعملك جمل لشغلك.';return}
+ const [en,ar]=L[sayI%L.length];
+ const toks=en.split(/\s+/);
+ $('#sayTarget').innerHTML=toks.map((w,i)=>`<span class="${res?(res[i]?'ok':'no'):''}">${esc(w)}</span>`).join(' ');
+ $('#sayAr').textContent=ar||'';
+}
+function grade(target,heard){
+ const T=target.split(/\s+/).map(w=>words(w).join('')),H=words(heard).map(w=>w.replace(/'/g,'')),Tn=T.map(w=>w.replace(/'/g,''));
+ const n=Tn.length,m=H.length,dp=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=Tn[i]&&Tn[i]===H[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ const ok=Array(n).fill(false);let i=0,j=0;
+ while(i<n&&j<m){if(Tn[i]&&Tn[i]===H[j]){ok[i]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+ Tn.forEach((w,k)=>{if(!w)ok[k]=true});
+ return ok;
+}
+$('#sayListen').onclick=()=>{const L=sayList();if(L.length)speak(L[sayI%L.length][0])};
+$('#saySlow').onclick=()=>{const L=sayList();if(L.length)speak(L[sayI%L.length][0],true)};
+$('#sayNext').onclick=()=>{sayI++;renderSay()};
+$('#sayMic').onclick=()=>{const L=sayList();if(!L.length)return;let heard='';
+ $('#sayHeard').textContent='';
+ listen($('#sayMic'),{partial:t=>{$('#sayHeard').textContent='سمعتك بتقول: '+heard+t},final:t=>{heard+=t+' '},end:()=>{
+  scoreSay(heard);
+ }})};
+function scoreSay(heard){const L=sayList();if(!L.length)return;
+  const target=L[sayI%L.length][0];if(!heard.trim()){$('#sayHeard').textContent='ماسمعتش حاجة، جرب تاني وقرّب التليفون.';$('#sayRes').classList.remove('hide');return}
+  const ok=grade(target,heard),sc=Math.round(ok.filter(Boolean).length/ok.length*100);
+  renderSay(ok);$('#sayScore').textContent=sc;$('#sayBar').style.width=sc+'%';
+  $('#sayHeard').textContent='سمعتك بتقول: “'+heard.trim()+'”';
+  const missed=target.split(/\s+/).filter((w,i)=>!ok[i]);
+  $('#sayTip').textContent=sc>=90?'ممتاز! نطق واضح جداً 👏':sc>=60?'كويس! ركز على الكلمات اللي باللون الأحمر: '+missed.join(' , ')+' — اسمعها ببطء وكررها.':'اسمع الجملة ببطء 🐢 وكرر كلمة كلمة، وبعدين قولها كاملة.';
+  S.stats.says++;S.stats.sayTotal+=sc;practiced();save();
+}
+$('#sayCheck').onclick=()=>{scoreSay($('#sayIn').value);$('#sayIn').value=''};
+$('#sayGen').onclick=async()=>{
+ const b=$('#sayGen');b.disabled=true;b.textContent='المدرب بيحضّر…';
+ try{const r=await ask(`${who()} Create 5 useful English sentences this learner will actually say at their job and in their daily life, matched to their level, good for pronunciation practice (6-14 words each). Reply ONLY with JSON: {"items":[{"en":"...","ar":"Egyptian Arabic translation"}]}`,'quick');
+  S.mineSay=(r.items||[]).filter(x=>x&&x.en).map(x=>[String(x.en),String(x.ar||'')]);save();
+  sayCat='mine';sayI=0;document.querySelectorAll('#sayCats button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='mine'));renderSay();
+ }catch(e){$('#sayNote').textContent=errMsg(e)}
+ b.disabled=false;b.textContent='✨ اعملي ٥ جمل جديدة';
+};
+
+/* ---------- WRITE ---------- */
+let wt='free';
+$('#wTasks').innerHTML=WTASKS.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===wt}">${n}</button>`).join('');
+const renderTask=()=>{$('#wTask').textContent='📝 '+WTASKS.find(t=>t[0]===wt)[2]};
+$('#wTasks').onclick=e=>{const b=e.target.closest('button');if(!b)return;wt=b.dataset.k;document.querySelectorAll('#wTasks button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTask()};
+let wbase='';
+$('#wMic').onclick=()=>{wbase=$('#wIn').value?$('#wIn').value+' ':'';listen($('#wMic'),{partial:t=>{$('#wIn').value=wbase+t},final:t=>{wbase+=t+' ';$('#wIn').value=wbase}})};
+$('#wGo').onclick=async()=>{
+ const txt=$('#wIn').value.trim();if(!txt)return;
+ const b=$('#wGo');b.disabled=true;b.textContent='بيصحح…';$('#wOut').innerHTML='';
+ const task=WTASKS.find(t=>t[0]===wt)[2];
+ try{const r=await ask(`You are an expert English writing coach. ${who()}
+Task the learner was given (in Arabic): ${task}
+Learner's text:
+"""${txt}"""
+Correct it. Reply ONLY with JSON: {"score":0-100,"corrected":"their text with only the mistakes fixed","professional":"a polished, natural, professional native-level version","mistakes":[{"wrong":"...","right":"...","why_ar":"short reason in Egyptian Arabic"}],"tip_ar":"one encouraging, specific tip in Egyptian Arabic","new_words":[{"en":"useful word/phrase used in the professional version","ar":"meaning"}]}`);
+  const sc=Math.max(0,Math.min(100,+r.score||0));
+  const m=(r.mistakes||[]).map(x=>`<li><s class="en">${esc(x.wrong)}</s> ← <b class="en" style="color:var(--ok)">${esc(x.right)}</b><div class="note">${esc(x.why_ar)}</div></li>`).join('');
+  const nw=(r.new_words||[]).map(x=>`<li><b class="en">${esc(x.en)}</b> — ${esc(x.ar)}</li>`).join('');
+  $('#wOut').innerHTML=`<div class="card"><div class="row"><span class="score">${sc}</span><span>/ 100</span></div><div class="bar"><i style="width:${sc}%"></i></div><p>${esc(r.tip_ar)}</p></div>
+  ${m?`<div class="card"><b>الغلطات (${(r.mistakes||[]).length})</b><ul class="mist">${m}</ul></div>`:'<div class="card"><b>مفيش غلطات! 👏</b></div>'}
+  <div class="card"><b>بعد التصحيح</b><p class="en">${esc(r.corrected)}</p></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b>النسخة الاحترافية ⭐</b><button id="wSpeak">🔊 اسمعها</button></div><p class="en">${esc(r.professional)}</p></div>
+  ${nw?`<div class="card"><b>كلمات جديدة</b><ul>${nw}</ul></div>`:''}`;
+  $('#wSpeak').onclick=()=>speak(String(r.professional||''));
+  S.stats.writes++;practiced();save();
+ }catch(e){$('#wOut').innerHTML=`<p class="err">${esc(errMsg(e))}</p>`}
+ b.disabled=false;b.textContent='صحّح كتابتي';
+};
+
+/* ---------- WORDS ---------- */
+let wd='mkt',wi=0;
+$('#wdCats').innerHTML=WDCATS.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===wd}">${n}</button>`).join('');
+$('#wdCats').onclick=e=>{const b=e.target.closest('button');if(!b)return;wd=b.dataset.k;wi=0;document.querySelectorAll('#wdCats button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderFlash()};
+const wdList=()=>wd==='mine'?S.mineWords:WORDS[wd];
+function renderFlash(){
+ const L=wdList();
+ if(!L.length){$('#flash').innerHTML='<div>اضغط «هات ٨ كلمات لشغلي» تحت ✨</div>';return}
+ const [w,ar,ex]=L[(wi%L.length+L.length)%L.length];const known=S.learned.includes(w);
+ $('#flash').innerHTML=`<div class="w en" style="text-align:center">${esc(w)}${known?' ✔':''}</div><div class="ar">${esc(ar)}</div><div class="ex en" style="text-align:center">“${esc(ex)}”</div>
+ <div class="row" style="justify-content:center;margin-top:8px"><button id="fW">🔊 الكلمة</button><button id="fE">🔊 المثال</button></div><div class="note" style="color:#fff;opacity:.7">${(wi%L.length+L.length)%L.length+1} / ${L.length}</div>`;
+ $('#fW').onclick=()=>speak(w);$('#fE').onclick=()=>speak(ex);
+}
+$('#fPrev').onclick=()=>{wi--;renderFlash()};
+$('#fNext').onclick=()=>{wi++;renderFlash()};
+$('#fKnow').onclick=()=>{const L=wdList();if(!L.length)return;const w=L[(wi%L.length+L.length)%L.length][0];if(!S.learned.includes(w))S.learned.push(w);practiced();save();wi++;renderFlash()};
+$('#wdGen').onclick=async()=>{
+ const b=$('#wdGen');b.disabled=true;b.textContent='المدرب بيختار…';
+ try{const r=await ask(`${who()} Give 8 high-value English words or phrases that professionals in this learner's job use every day, matched to their level. Reply ONLY with JSON: {"items":[{"en":"word or phrase","ar":"meaning in Egyptian Arabic","ex":"short natural example sentence from their job"}]}`,'quick');
+  S.mineWords=(r.items||[]).filter(x=>x&&x.en).map(x=>[String(x.en),String(x.ar||''),String(x.ex||'')]);save();
+  wd='mine';wi=0;document.querySelectorAll('#wdCats button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='mine'));renderFlash();$('#wdNote').textContent='';
+ }catch(e){$('#wdNote').textContent=errMsg(e)}
+ b.disabled=false;b.textContent='✨ هات ٨ كلمات لشغلي';
+};
+
+/* ---------- ME ---------- */
+function renderMe(){
+ const st=S.stats,avg=st.says?Math.round(st.sayTotal/st.says):0;
+ $('#stats').innerHTML=[[streakN(),'أيام متتالية'],[st.msgs,'رسالة في المحادثة'],[avg+'%','متوسط النطق'],[S.learned.length,'كلمة حفظتها'],[st.writes,'تمرين كتابة'],[S.days.length,'يوم تمرين إجمالي']].map(([n,l])=>`<div class="stat"><b>${esc(n)}</b>${l}</div>`).join('');
+ const names=['أحد','اتنين','تلات','أربع','خميس','جمعة','سبت'];let h='';
+ for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');h+=`<span><i class="${S.days.includes(key)?'d':''}"></i>${names[d.getDay()]}</span>`}
+ $('#week').innerHTML=h;
+ const p=S.profile;$('#pName').value=p.name;$('#pJob').value=p.job;$('#pLvl').value=p.level;$('#pGoal').value=p.goal;$('#pRate').value=String(p.rate);
+}
+$('#pSave').onclick=()=>{S.profile={name:$('#pName').value.trim(),job:$('#pJob').value.trim(),level:$('#pLvl').value,goal:$('#pGoal').value.trim(),rate:+$('#pRate').value};save();$('#pMsg').textContent='اتحفظ ✔';setTimeout(()=>$('#pMsg').textContent='',2500)};
+
+$('#kSave').onclick=async()=>{const k=$('#kIn').value.trim();if(!k)return;$('#kMsg').textContent='بجرب المفتاح…';KEY=k;MODEL='';
+ try{await pickModel();localStorage.setItem('speakpro_key',k);$('#kMsg').textContent='✔ المدرب شغال! روح «محادثة» وابدأ.';$('#kIn').value='••••••••'+k.slice(-4)}
+ catch(e){KEY='';$('#kMsg').textContent=errMsg(e)}};
+if(KEY)$('#kIn').value='••••••••'+KEY.slice(-4);
+$('#kIn').onfocus=()=>{if($('#kIn').value.startsWith('••'))$('#kIn').value=''};
+function renderAll(){renderStreak();renderSay();renderFlash();renderTask();if($('#v-me').classList.contains('on'))renderMe()}
+renderAll();startChat();capsUI();go(KEY?location.hash.slice(1):'me');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
